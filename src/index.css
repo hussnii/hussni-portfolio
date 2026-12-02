@@ -1,0 +1,426 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-ice: #a5f3fc;
+  --color-void: #050505;
+}
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #050505;
+  --bg-elevated: #0b0b0d;
+  --bg-glass: rgba(5, 5, 5, 0.78);
+  --fg: #ffffff;
+  --fg-muted: #9ca3af;
+  /* 6.3:1 on the elevated panel and 6.9:1 on black; the old #6b7280 was 4.1:1. */
+  --fg-subtle: #8b93a1;
+  --surface: rgba(255, 255, 255, 0.03);
+  --surface-hover: rgba(255, 255, 255, 0.06);
+  --border: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.22);
+  --accent: #a5f3fc;
+  --accent-ink: #a5f3fc;
+  --accent-contrast: #050505;
+  --accent-glow: rgba(165, 243, 252, 0.28);
+  --focus-ring: #a5f3fc;
+  --pill-bg: #ffffff;
+  --pill-fg: #050505;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --bg-elevated: #f8fafc;
+  --bg-glass: rgba(255, 255, 255, 0.84);
+  --fg: #050505;
+  --fg-muted: #4b5563;
+  --fg-subtle: #6b7280;
+  --surface: rgba(5, 5, 5, 0.03);
+  --surface-hover: rgba(5, 5, 5, 0.06);
+  --border: rgba(5, 5, 5, 0.1);
+  --border-strong: rgba(5, 5, 5, 0.22);
+  --accent: #a5f3fc;
+  --accent-ink: #0e7490;
+  --accent-contrast: #050505;
+  --accent-glow: rgba(165, 243, 252, 0.45);
+  /* Ice blue is only 0.8:1 on white, so light theme needs a darker ring. */
+  --focus-ring: #0e7490;
+  --pill-bg: #050505;
+  --pill-fg: #ffffff;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  overflow-x: clip;
+}
+
+::selection {
+  background-color: #a5f3fc;
+  color: #050505;
+}
+
+.theme-surface {
+  background-color: var(--surface);
+  border-color: var(--border);
+  transition: background-color 320ms ease, border-color 320ms ease, color 320ms ease;
+}
+
+.theme-surface:hover {
+  background-color: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+
+.ice-glow {
+  box-shadow: 0 0 28px var(--accent-glow);
+}
+
+/* ---------------------------------------------------------------------------
+   Phase 6B — shared 3D project stage, scene primitives, contact beacon.
+   Additive only. Scene colours live in their own blocks so the Phase 6A theme
+   tokens above stay exactly as approved.
+--------------------------------------------------------------------------- */
+
+:root,
+[data-theme="dark"] {
+  --scene-line: rgba(165, 243, 252, 0.26);
+  --scene-line-soft: rgba(255, 255, 255, 0.14);
+  --scene-face: rgba(165, 243, 252, 0.055);
+  --scene-face-side: rgba(255, 255, 255, 0.035);
+  --scene-glass: rgba(9, 12, 14, 0.62);
+  --scene-glow: rgba(165, 243, 252, 0.24);
+  --scene-shadow: rgba(0, 0, 0, 0.62);
+}
+
+[data-theme="light"] {
+  --scene-line: rgba(14, 116, 144, 0.34);
+  --scene-line-soft: rgba(5, 5, 5, 0.14);
+  --scene-face: rgba(14, 116, 144, 0.07);
+  --scene-face-side: rgba(5, 5, 5, 0.045);
+  --scene-glass: rgba(255, 255, 255, 0.68);
+  --scene-glow: rgba(14, 116, 144, 0.2);
+  --scene-shadow: rgba(15, 23, 42, 0.16);
+}
+
+/* 1em inside a scene equals 1% of the plate width (--u is set in JS), so one
+   composition reads identically in a 300px hover preview and a 16:9 hero. */
+.scene-stage {
+  --u: 4px;
+  --mx: 0;
+  --my: 0;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.scene-viewport {
+  position: absolute;
+  inset: 0;
+  font-size: var(--u);
+  perspective: 118em;
+  perspective-origin: 50% 46%;
+}
+
+.scene-plane {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--my) * -3.5deg)) rotateY(calc(var(--mx) * 4.5deg));
+  transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.scene-layer {
+  position: absolute;
+  transform-style: preserve-3d;
+}
+
+.scene-stage[data-paused="true"] *,
+.contact-beacon[data-paused="true"] * {
+  animation-play-state: paused !important;
+}
+
+/* Scene labels set their own display inline, so this needs the extra weight to
+   drop the fine print in the small hover preview. */
+.scene-stage[data-compact="true"] .scene-detail {
+  display: none !important;
+}
+
+/* One div renders a cuboid: a top face plus two extruded sides. */
+.scene-box {
+  position: absolute;
+  border: 1px solid var(--scene-line);
+  background: var(--scene-face);
+  transform-style: preserve-3d;
+}
+
+.scene-box::before,
+.scene-box::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--scene-line);
+  background: var(--scene-face-side);
+}
+
+.scene-box::before {
+  transform-origin: 50% 100%;
+  transform: rotateX(90deg);
+}
+
+.scene-box::after {
+  transform-origin: 0% 50%;
+  transform: rotateY(90deg);
+}
+
+.scene-bob {
+  animation: sceneBob 12s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes sceneBob {
+  0%,
+  100% {
+    transform: translateY(-0.75em);
+  }
+  50% {
+    transform: translateY(0.75em);
+  }
+}
+
+@keyframes sceneSpin {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(360deg);
+  }
+}
+
+@keyframes sceneOrbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sceneDash {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -260;
+  }
+}
+
+@keyframes sceneBreathe {
+  0%,
+  100% {
+    opacity: 0.32;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes sceneDrift {
+  0%,
+  100% {
+    transform: translate3d(-1em, 0, 0);
+  }
+  50% {
+    transform: translate3d(1em, -1.2em, 0);
+  }
+}
+
+/* Contact form validation tone — deliberately not part of the theme tokens. */
+.transmission-form [aria-invalid="true"] {
+  border-color: #b45309;
+}
+
+:root:not([data-theme="light"]) .transmission-form [aria-invalid="true"] {
+  border-color: #fcd34d;
+}
+
+.contact-error {
+  color: #b45309;
+}
+
+:root:not([data-theme="light"]) .contact-error {
+  color: #fcd34d;
+}
+
+/* Continuous horizontal skill strip: two identical lists, so -50% loops cleanly */
+@keyframes skillMarquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html.custom-cursor-active,
+  html.custom-cursor-active * {
+    cursor: none !important;
+  }
+}
+
+/* Section markers are visually 24px; this lifts the pointer/touch hit area to
+   ~40px without moving a single visible pixel. */
+.nav-marker::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 9999px;
+}
+
+/* Keyboard bypass link: visually absent until it takes focus. */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 200;
+  transform: translateY(-250%);
+  border-radius: 999px;
+  background: var(--pill-bg);
+  color: var(--pill-fg);
+  padding: 0.65rem 1.1rem;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition: transform 160ms ease-out;
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+#main-content:focus {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Phase 8 — floating AI assistant.
+   Additive only: one orb, one panel, one message rise. Every colour comes from
+   the existing theme tokens; the global reduced-motion rule above already
+   neutralises all of these.
+--------------------------------------------------------------------------- */
+
+@keyframes assistantBreathe {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.14);
+  }
+}
+
+@keyframes assistantOrbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes assistantDot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes assistantRise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.assistant-panel {
+  animation: assistantRise 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.assistant-message {
+  animation: assistantRise 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.assistant-thread {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+  /* Soft lower edge so a row scrolling under the composer reads as "more
+     below" rather than clipped. */
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent);
+}
+
+.assistant-thread::-webkit-scrollbar {
+  width: 6px;
+}
+
+.assistant-thread::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--border-strong);
+}
+
+.assistant-thread::-webkit-scrollbar-track {
+  background: transparent;
+}

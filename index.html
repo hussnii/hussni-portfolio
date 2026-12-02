@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" class="dark" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Hussnia Mohammed Yebrie — Full-Stack Developer and fourth-year Software Engineering student at Bahir Dar University."
+    />
+    <meta name="theme-color" content="#050505" />
+    <meta property="og:title" content="Hussnia Mohammed — Full-Stack Developer | Software Engineering" />
+    <meta
+      property="og:description"
+      content="Cinematic interactive developer portfolio of Hussnia Mohammed Yebrie — building thoughtful, scalable full-stack web experiences."
+    />
+    <meta property="og:type" content="website" />
+    <title>Hussnia Mohammed — Full-Stack Developer | Software Engineering</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("hm-portfolio-theme");
+          var prefersLight =
+            window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+          var theme = saved === "light" || saved === "dark" ? saved : prefersLight ? "light" : "dark";
+          var root = document.documentElement;
+          root.dataset.theme = theme;
+          root.classList.toggle("dark", theme === "dark");
+          root.classList.toggle("light", theme === "light");
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", theme === "dark" ? "#050505" : "#FFFFFF");
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
